@@ -1,0 +1,303 @@
+
+{% extends 'base.html' %}
+
+{% block title %}CampusFind · Your Campus Community{% endblock %}
+
+{% block content %}
+
+<style>
+/* Homepage illustration adjustments */
+.hero-art {
+    transform: rotate(-2deg);
+    overflow: visible;
+}
+
+.hero-art .art-card {
+    transform: none !important;
+    position: relative;
+    z-index: 1;
+}
+
+.hero-art .float-note {
+    z-index: 3;
+    right: -8px;
+    bottom: 25px;
+}
+
+.art-emoji {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 125px;
+}
+
+.backpack-illustration {
+    width: 112px;
+    height: 125px;
+    display: block;
+}
+
+@media(max-width: 600px) {
+    .hero-art {
+        margin: 10px 5px;
+    }
+
+    .hero-art .float-note {
+        right: -3px;
+        bottom: 15px;
+    }
+}
+</style>
+
+<section class="hero">
+
+    <div>
+
+        <div class="eyebrow">✦ YOUR CAMPUS YOUR COMMUNITY</div>
+
+        <h1>
+            Lost Something?<br>
+            <span>Let's Find It Together.</span>
+        </h1>
+
+        <p class="hero-copy">
+            A simple campus space to report lost belongings,
+            share items you've found, and help things get back
+            to the people they belong to.
+        </p>
+
+        <div class="actions">
+
+            <a class="btn btn-primary"
+               href="{{ url_for('report_lost') if logged_user else url_for('login') }}">
+                ＋ Report lost item
+            </a>
+
+            <a class="btn btn-light"
+               href="{{ url_for('report_found') if logged_user else url_for('login') }}">
+                ↗ I found something
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="hero-art">
+
+        <div class="art-card">
+
+            <div class="art-top">
+                <span>COMMUNITY BOARD</span>
+                <span>● LIVE</span>
+            </div>
+
+            <div class="art-emoji">
+
+                <!-- Pink backpack illustration -->
+
+                <svg class="backpack-illustration"
+                     viewBox="0 0 120 130"
+                     xmlns="http://www.w3.org/2000/svg"
+                     role="img"
+                     aria-label="Pink backpack illustration">
+
+                    <path d="M39 32 C39 7 81 7 81 32"
+                          fill="none"
+                          stroke="#d85b91"
+                          stroke-width="8"
+                          stroke-linecap="round"/>
+
+                    <path d="M27 43
+                             C27 30 39 23 60 23
+                             C81 23 93 30 93 43
+                             L101 105
+                             C102 115 94 121 84 121
+                             L36 121
+                             C26 121 18 115 19 105 Z"
+                          fill="#f39abd"
+                          stroke="#d85b91"
+                          stroke-width="3"/>
+
+                    <path d="M36 70
+                             C36 62 45 57 60 57
+                             C75 57 84 62 84 70
+                             L87 103
+                             C87 108 82 112 76 112
+                             L44 112
+                             C38 112 33 108 33 103 Z"
+                          fill="#f8bfd5"
+                          stroke="#d85b91"
+                          stroke-width="2.5"/>
+
+                    <path d="M46 78
+                             C46 72 52 69 60 69
+                             C68 69 74 72 74 78
+                             L74 87
+                             L46 87 Z"
+                          fill="#ffffff"
+                          opacity=".9"/>
+
+                    <path d="M60 88 L60 99"
+                          stroke="#d85b91"
+                          stroke-width="3"
+                          stroke-linecap="round"/>
+
+                    <path d="M27 52 L17 62 L20 91"
+                          fill="none"
+                          stroke="#d85b91"
+                          stroke-width="5"
+                          stroke-linecap="round"/>
+
+                    <path d="M93 52 L103 62 L100 91"
+                          fill="none"
+                          stroke="#d85b91"
+                          stroke-width="5"
+                          stroke-linecap="round"/>
+
+                    <circle cx="60" cy="43" r="4" fill="#ffffff"/>
+
+                </svg>
+
+            </div>
+
+            <h3>Every item has a way home.</h3>
+
+            <p>One small report can make someone's day.</p>
+
+        </div>
+
+        <div class="float-note">
+            ✓ Find it. Claim it. Reunite.
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="stats">
+
+    <div class="stat">
+        <strong>{{ counts.lost }}</strong>
+        <span>Active lost reports</span>
+    </div>
+
+    <div class="stat">
+        <strong>{{ counts.found }}</strong>
+        <span>Found items shared</span>
+    </div>
+
+    <div class="stat">
+        <strong>{{ counts.resolved }}</strong>
+        <span>Items reunited</span>
+    </div>
+
+</section>
+
+
+<section class="section">
+
+    <div class="section-head">
+
+        <div>
+            <h2>How CampusFind works</h2>
+            <p class="muted">
+                A few simple steps to help your campus community.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="feature-grid">
+
+        <article class="feature">
+            <div class="feature-icon">📝</div>
+            <h3>1. Report an item</h3>
+            <p>
+                Share what went missing or what you've found,
+                with useful details and location.
+            </p>
+        </article>
+
+        <article class="feature">
+            <div class="feature-icon">🔎</div>
+            <h3>2. Browse & match</h3>
+            <p>
+                Search reports and check suggested items
+                from the same category.
+            </p>
+        </article>
+
+        <article class="feature">
+            <div class="feature-icon">🤝</div>
+            <h3>3. Send a claim</h3>
+            <p>
+                Explain why the item may be yours.
+                The person who posted it can review your claim.
+            </p>
+        </article>
+
+    </div>
+
+</section>
+
+
+<section class="section">
+
+    <div class="section-head">
+
+        <div>
+            <h2>Recently reported</h2>
+            <p class="muted">
+                The latest items shared by your campus community.
+            </p>
+        </div>
+
+        <a class="card-link" href="{{ url_for('items') }}">
+            Explore all items →
+        </a>
+
+    </div>
+
+    {% if recent %}
+
+    <div class="item-grid">
+
+        {% for item in recent %}
+
+        <article class="item-card">
+
+            <span class="pill {{ item.status|lower }}">
+                {{ item.status }}
+            </span>
+
+            <h3>{{ item.item_name }}</h3>
+
+            <p>
+                {{ item.category }} · {{ item.location }}
+                <br>
+                {{ item.item_date }}
+            </p>
+
+            <a class="card-link"
+               href="{{ url_for('item_detail', item_id=item.id) }}">
+                View details →
+            </a>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="empty">
+        No reports yet. Be the first to help your campus community.
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
