@@ -1,0 +1,295 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ item.item_name }} · CampusFind{% endblock %}
+
+{% block content %}
+
+<style>
+.detail-page {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 12px 0 35px;
+}
+
+.detail-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 23px;
+    margin-bottom: 18px;
+    transition: 0.2s ease;
+}
+
+.detail-back:hover {
+    background: #f1f4ff;
+    color: #314bd0;
+    transform: translateX(-3px);
+}
+
+.detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.detail-title {
+    margin: 0 0 8px;
+    font-size: clamp(25px, 4vw, 34px);
+    line-height: 1.25;
+}
+
+.detail-meta {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.9fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.detail-card {
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: white;
+    min-width: 0;
+}
+
+.detail-card h2 {
+    font-size: 19px;
+    margin: 0 0 18px;
+}
+
+.detail-section {
+    margin-bottom: 22px;
+}
+
+.detail-section:last-child {
+    margin-bottom: 0;
+}
+
+.detail-section h3 {
+    font-size: 14px;
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.detail-section p {
+    margin: 0;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.detail-location {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+}
+
+.detail-claim textarea {
+    width: 100%;
+    min-height: 125px;
+    resize: vertical;
+    box-sizing: border-box;
+}
+
+.detail-claim .field {
+    margin-bottom: 16px;
+}
+
+.detail-claim button,
+.detail-claim .btn {
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.detail-note {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 14px;
+}
+
+.detail-matches {
+    margin-top: 20px;
+}
+
+.detail-matches .item-grid {
+    margin-top: 16px;
+}
+
+@media (max-width: 700px) {
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-card {
+        padding: 19px;
+    }
+
+    .detail-header {
+        align-items: center;
+    }
+}
+</style>
+
+<div class="detail-page">
+
+    <a class="detail-back"
+       href="{{ url_for('items', status=item.status if item.status in ['Lost', 'Found'] else 'Lost') }}"
+       title="Back to items">
+        ←
+    </a>
+
+    <div class="detail-header">
+        <div>
+            <h1 class="detail-title">{{ item.item_name }}</h1>
+            <p class="detail-meta">
+                {{ item.category }} · Reported {{ item.item_date }}
+            </p>
+        </div>
+
+        <span class="pill {{ item.status|lower }}">
+            {{ item.status }}
+        </span>
+    </div>
+
+    <div class="detail-grid">
+
+        <section class="detail-card">
+
+            <h2>Item Information</h2>
+
+            <div class="detail-section">
+                <h3>Item Description</h3>
+                <p>{{ item.description }}</p>
+            </div>
+
+            <div class="detail-section">
+                <h3>Location</h3>
+                <p class="detail-location">
+                    <span>📍</span>
+                    <span>{{ item.location }}</span>
+                </p>
+            </div>
+
+            <p class="detail-note">
+                Contact details are kept private on the public listing.
+            </p>
+
+        </section>
+
+        <aside class="detail-card">
+
+            <h2>Is this your item?</h2>
+
+            {% if item.status in ['Lost','Found'] %}
+
+                {% if logged_user %}
+
+                    <form class="detail-claim"
+                          method="post"
+                          action="{{ url_for('claim', item_id=item.id) }}">
+
+                        <div class="field">
+                            <label>
+                                Tell the reporter why you think this is your item
+                            </label>
+
+                            <textarea
+                                name="message"
+                                minlength="10"
+                                required
+                                placeholder="Share details that can help verify ownership..."></textarea>
+                        </div>
+
+                        <button class="btn btn-primary" type="submit">
+                            Send Claim
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <p class="detail-note">
+                        Log in to send a claim to the person who posted this report.
+                    </p>
+
+                    <a class="btn btn-primary"
+                       href="{{ url_for('login', next=request.path) }}">
+                        Log in to Claim
+                    </a>
+
+                {% endif %}
+
+            {% else %}
+
+                <p class="detail-note">
+                    This report has been marked as resolved.
+                </p>
+
+            {% endif %}
+
+        </aside>
+
+    </div>
+
+    {% if matches %}
+
+    <section class="detail-card detail-matches">
+
+        <h2>Possible Matches</h2>
+
+        <p class="detail-note">
+            Other active reports in the same category.
+            These are suggestions, not confirmed matches.
+        </p>
+
+        <div class="item-grid">
+
+            {% for m in matches %}
+
+            <article class="item-card">
+
+                <span class="pill {{ m.status|lower }}">
+                    {{ m.status }}
+                </span>
+
+                <h3>{{ m.item_name }}</h3>
+
+                <p>{{ m.category }} · {{ m.location }}</p>
+
+                <a class="card-link"
+                   href="{{ url_for('item_detail', item_id=m.id) }}">
+                    View report →
+                </a>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
