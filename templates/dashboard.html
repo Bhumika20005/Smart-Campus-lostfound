@@ -1,0 +1,189 @@
+
+{% extends 'base.html' %}
+{% block title %}My Dashboard · CampusFind{% endblock %}
+{% block content %}
+
+<style>
+.dashboard-page{max-width:1150px;margin:0 auto;padding:25px 0 45px}
+.dashboard-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:25px}
+.dashboard-heading h1{margin:7px 0}
+.dashboard-actions{display:flex;gap:10px;flex-wrap:wrap}
+.dashboard-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:25px 0}
+.dashboard-summary-card{background:white;border:1px solid #e7eaf2;border-radius:16px;padding:20px;box-shadow:0 8px 25px #263b7908}
+.dashboard-summary-card span{color:#68758d;font-size:13px}
+.dashboard-summary-card strong{display:block;font-size:27px;color:#17233d;margin-top:7px}
+.dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.dashboard-panel{background:white;border:1px solid #e7eaf2;border-radius:17px;padding:22px;box-shadow:0 8px 25px #263b7908;min-width:0}
+.dashboard-panel h2{margin:0 0 17px;font-size:19px;color:#17233d}
+.dashboard-panel-full{grid-column:1/-1}
+.dashboard-entry{padding:16px 0;border-top:1px solid #edf0f6}
+.dashboard-entry:first-of-type{border-top:0}
+.dashboard-entry strong{color:#17233d}
+.dashboard-entry p{margin:7px 0;color:#68758d;font-size:13px;line-height:1.6}
+.dashboard-entry-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.dashboard-entry-actions form{display:inline-block;margin:0}
+.dashboard-entry-actions button{cursor:pointer;border:0;border-radius:8px;padding:9px 13px;background:#e9edff;color:#314bd0;font-weight:700}
+.dashboard-entry-actions button.reject{background:#fff0f0;color:#c03945}
+.dashboard-entry-actions button.resolve{background:#e8f7f0;color:#13734f}
+.dashboard-empty{color:#68758d;background:#f7f8fc;border-radius:11px;padding:18px;font-size:13px}
+.dashboard-panel .card-link{display:inline-block;margin-top:8px}
+@media(max-width:750px){
+.dashboard-summary{grid-template-columns:1fr}
+.dashboard-grid{grid-template-columns:1fr}
+.dashboard-panel-full{grid-column:auto}
+}
+</style>
+
+<div class="dashboard-page">
+
+    <div class="dashboard-heading">
+        <div>
+            <div class="eyebrow">YOUR CAMPUSFIND SPACE</div>
+            <h1>My Dashboard</h1>
+            <p class="muted">Manage your reports and review claims from other students.</p>
+        </div>
+
+        <div class="dashboard-actions">
+            <a class="btn btn-primary" href="{{ url_for('report_lost') }}">＋ Report lost</a>
+            <a class="btn btn-light" href="{{ url_for('report_found') }}">＋ Report found</a>
+        </div>
+    </div>
+
+    <div class="dashboard-summary">
+        <div class="dashboard-summary-card">
+            <span>My Reports</span>
+            <strong>{{ my_items|length }}</strong>
+        </div>
+        <div class="dashboard-summary-card">
+            <span>Claims Received</span>
+            <strong>{{ claims|length }}</strong>
+        </div>
+        <div class="dashboard-summary-card">
+            <span>My Sent Claims</span>
+            <strong>{{ my_claims|length }}</strong>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+
+        <!-- My Reports -->
+        <section class="dashboard-panel dashboard-panel-full" id="my-reports">
+            <h2>My Reports</h2>
+
+            {% if my_items %}
+                {% for item in my_items %}
+                <div class="dashboard-entry">
+
+                    <span class="pill {{ item.status|lower }}">
+                        {{ item.status }}
+                    </span>
+
+                    <h3>{{ item.item_name }}</h3>
+
+                    <p>
+                        {{ item.category }} ·
+                        {{ item.location }} ·
+                        {{ item.item_date }}
+                    </p>
+
+                    <a class="card-link" href="{{ url_for('item_detail',item_id=item.id) }}">
+                        View report →
+                    </a>
+
+                    {% if item.status == 'Found' %}
+                    <div class="dashboard-entry-actions">
+                        <form method="post"
+                              action="{{ url_for('resolve_own_item',item_id=item.id,resolution='Returned') }}"
+                              onsubmit="return confirm('Confirm that this item has been returned to its owner?')">
+                            <button class="resolve" type="submit">✓ Mark as Returned</button>
+                        </form>
+                    </div>
+
+                    {% elif item.status == 'Lost' %}
+                    <div class="dashboard-entry-actions">
+                        <form method="post"
+                              action="{{ url_for('resolve_own_item',item_id=item.id,resolution='Self-Recovered') }}"
+                              onsubmit="return confirm('Confirm that you have recovered this lost item yourself?')">
+                            <button class="resolve" type="submit">✓ Self-Recovered</button>
+                        </form>
+                    </div>
+                    {% endif %}
+
+                </div>
+                {% endfor %}
+
+            {% else %}
+                <div class="dashboard-empty">
+                    You have not submitted any reports yet.
+                    <br>
+                    <a href="{{ url_for('report_lost') }}">Create your first report →</a>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- Claims Received -->
+        <section class="dashboard-panel" id="received-claims">
+            <h2>Claims Received</h2>
+
+            {% if claims %}
+                {% for claim in claims %}
+                <div class="dashboard-entry">
+
+                    <strong>{{ claim.item_name }}</strong>
+                    <p>Claimed by: {{ claim.claimant_name }}</p>
+                    <p>{{ claim.message }}</p>
+
+                    <span class="pill">{{ claim.status }}</span>
+
+                    {% if claim.status == 'Pending' %}
+                    <div class="dashboard-entry-actions">
+
+                        <form method="post"
+                              action="{{ url_for('review_claim',claim_id=claim.id,decision='Approved') }}">
+                            <button type="submit">Approve</button>
+                        </form>
+
+                        <form method="post"
+                              action="{{ url_for('review_claim',claim_id=claim.id,decision='Rejected') }}">
+                            <button type="submit" class="reject">Reject</button>
+                        </form>
+
+                    </div>
+                    {% endif %}
+
+                </div>
+                {% endfor %}
+
+            {% else %}
+                <div class="dashboard-empty">
+                    No one has claimed your reports yet.
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- My Sent Claims -->
+        <section class="dashboard-panel" id="my-claims">
+            <h2>My Sent Claims</h2>
+
+            {% if my_claims %}
+                {% for claim in my_claims %}
+                <div class="dashboard-entry">
+                    <strong>{{ claim.item_name }}</strong>
+                    <p>Your claim status:</p>
+                    <span class="pill">{{ claim.status }}</span>
+                </div>
+                {% endfor %}
+
+            {% else %}
+                <div class="dashboard-empty">
+                    You have not sent any claims yet.
+                    <br>
+                    <a href="{{ url_for('items') }}">Browse available items →</a>
+                </div>
+            {% endif %}
+        </section>
+
+    </div>
+</div>
+
+{% endblock %}
