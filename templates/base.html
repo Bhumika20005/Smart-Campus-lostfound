@@ -1,0 +1,96 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{% block title %}Campus Lost & Found{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .cf-menu-btn{border:1px solid #e7eaf2;background:white;color:#17233d;width:42px;height:42px;border-radius:10px;font-size:22px;cursor:pointer;display:grid;place-items:center;flex-shrink:0}
+        .cf-menu-btn:hover{background:#eef0ff;color:#425ee8}
+        .cf-drawer-overlay{position:fixed;inset:0;background:rgba(15,24,48,.48);z-index:9998;opacity:0;visibility:hidden;transition:.3s}
+        .cf-drawer{position:fixed;top:0;left:0;width:290px;max-width:85vw;height:100vh;background:#172746;color:white;z-index:9999;padding:24px 17px;transform:translateX(-105%);transition:transform .3s ease;overflow-y:auto;display:flex;flex-direction:column;box-shadow:15px 0 40px #101b3525}
+        body.cf-menu-open .cf-drawer{transform:translateX(0)}
+        body.cf-menu-open .cf-drawer-overlay{opacity:1;visibility:visible}
+        body.cf-menu-open{overflow:hidden}
+        .cf-drawer-head{display:flex;justify-content:space-between;align-items:center;padding:5px 8px 22px;border-bottom:1px solid #ffffff20}
+        .cf-drawer-brand{font:800 23px Manrope,sans-serif;color:white;text-decoration:none}
+        .cf-drawer-brand span{color:#91a7ff}
+        .cf-drawer-close{background:#ffffff15;color:white;border:0;width:35px;height:35px;border-radius:9px;font-size:22px;cursor:pointer}
+        .cf-drawer-label{color:#91a0bb;font-size:10px;font-weight:800;letter-spacing:1.3px;padding:24px 10px 9px}
+        .cf-drawer-link{display:flex;align-items:center;gap:12px;padding:12px;margin:3px 0;border-radius:9px;text-decoration:none;color:#d1d9e8;font-size:13px;font-weight:600;transition:.2s}
+        .cf-drawer-link:hover{background:#ffffff15;color:white}
+        .cf-drawer-link.active{background:#425ee8;color:white;box-shadow:0 5px 15px #425ee855}
+        .cf-drawer-icon{width:22px;text-align:center;font-size:17px}
+        .cf-drawer-bottom{margin-top:auto;padding:20px 10px 5px;border-top:1px solid #ffffff20}
+        .cf-drawer-bottom a{color:#d1d9e8;text-decoration:none;font-size:13px}
+        .nav{gap:12px}
+        .nav-brand-area{display:flex;align-items:center;gap:12px}
+        .navlinks a.nav-active{color:#314bd0;font-weight:800}
+        @media(max-width:600px){.navlinks{gap:10px}}
+    </style>
+</head>
+<body>
+    <div class="cf-drawer-overlay" id="cfOverlay" onclick="closeCfMenu()"></div>
+    <aside class="cf-drawer" id="cfDrawer">
+        <div class="cf-drawer-head">
+            <a class="cf-drawer-brand" href="{{ url_for('home') }}">✦ Campus<span>Find</span></a>
+            <button class="cf-drawer-close" onclick="closeCfMenu()" aria-label="Close menu">×</button>
+        </div>
+        <div class="cf-drawer-label">MAIN MENU</div>
+        <a class="cf-drawer-link {% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}"><span class="cf-drawer-icon">⌂</span> Home</a>
+        <a class="cf-drawer-link {% if request.endpoint == 'items' and request.args.get('status') == 'Lost' %}active{% endif %}" href="{{ url_for('items',status='Lost') }}"><span class="cf-drawer-icon">⌕</span> Lost Items</a>
+        <a class="cf-drawer-link {% if request.endpoint == 'items' and request.args.get('status') == 'Found' %}active{% endif %}" href="{{ url_for('items',status='Found') }}"><span class="cf-drawer-icon">♧</span> Found Items</a>
+        {% if logged_user %}
+        <div class="cf-drawer-label">MY SPACE</div>
+        <a class="cf-drawer-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span class="cf-drawer-icon">▦</span> My Dashboard</a>
+        <a class="cf-drawer-link {% if request.endpoint in ['profile','edit_profile','change_password'] %}active{% endif %}" href="{{ url_for('profile') }}"><span class="cf-drawer-icon">◉</span> My Profile</a>
+        <a class="cf-drawer-link" href="{{ url_for('dashboard') }}#my-reports"><span class="cf-drawer-icon">▤</span> My Reports</a>
+        <a class="cf-drawer-link" href="{{ url_for('dashboard') }}#received-claims"><span class="cf-drawer-icon">♧</span> Claims Received</a>
+        <a class="cf-drawer-link" href="{{ url_for('dashboard') }}#my-claims"><span class="cf-drawer-icon">◷</span> My Claims</a>
+        <div class="cf-drawer-label">QUICK ACTIONS</div>
+        <a class="cf-drawer-link" href="{{ url_for('report_lost') }}"><span class="cf-drawer-icon">＋</span> Report Lost</a>
+        <a class="cf-drawer-link" href="{{ url_for('report_found') }}"><span class="cf-drawer-icon">↗</span> Report Found</a>
+        {% if admin_email_configured and logged_user.email|lower == (config.get('ADMIN_EMAIL','')|lower) %}
+        <div class="cf-drawer-label">ADMINISTRATION</div>
+        <a class="cf-drawer-link {% if request.endpoint == 'admin' %}active{% endif %}" href="{{ url_for('admin') }}"><span class="cf-drawer-icon">♜</span> Admin Overview</a>
+        {% endif %}
+        {% endif %}
+        <div class="cf-drawer-bottom">
+            {% if logged_user %}<a href="{{ url_for('logout') }}">↪ &nbsp; Log out</a>{% else %}<a href="{{ url_for('login') }}">Log in</a>{% endif %}
+        </div>
+    </aside>
+    <nav class="nav">
+        <div class="nav-brand-area">
+            <button class="cf-menu-btn" onclick="openCfMenu()" aria-label="Open navigation menu">☰</button>
+            <a class="brand" href="{{ url_for('home') }}"><span class="brand-icon">✦</span>Campus<span>Find</span></a>
+        </div>
+        <div class="navlinks">
+            <a class="{% if request.endpoint == 'home' %}nav-active{% endif %}" href="{{ url_for('home') }}">Home</a>
+            <a class="{% if request.endpoint == 'items' and request.args.get('status') == 'Lost' %}nav-active{% endif %}" href="{{ url_for('items',status='Lost') }}">Lost items</a>
+            <a class="{% if request.endpoint == 'items' and request.args.get('status') == 'Found' %}nav-active{% endif %}" href="{{ url_for('items',status='Found') }}">Found items</a>
+            {% if logged_user %}
+            <a class="{% if request.endpoint == 'dashboard' %}nav-active{% endif %}" href="{{ url_for('dashboard') }}">My dashboard</a>
+            <a class="{% if request.endpoint == 'profile' %}nav-active{% endif %}" href="{{ url_for('profile') }}">Profile</a>
+            <a class="nav-cta" href="{{ url_for('logout') }}">Log out</a>
+            {% else %}
+            <a href="{{ url_for('login') }}">Log in</a>
+            <a class="nav-cta" href="{{ url_for('signup') }}">Get started</a>
+            {% endif %}
+        </div>
+    </nav>
+    <main class="page">
+        {% with messages=get_flashed_messages(with_categories=true) %}
+        {% if messages %}<div class="alerts">{% for category,message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer><div class="footer-inner"><div class="brand light">✦ Campus<span>Find</span></div><p>Helping campus belongings find their way home.</p><small>Campus Lost & Found · Student community platform</small></div></footer>
+    <script>
+        function openCfMenu(){document.body.classList.add('cf-menu-open')}
+        function closeCfMenu(){document.body.classList.remove('cf-menu-open')}
+        document.addEventListener('keydown',function(event){if(event.key==='Escape')closeCfMenu()});
+    </script>
+</body>
+</html>
