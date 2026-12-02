@@ -1,0 +1,85 @@
+
+{% extends 'base.html' %}
+{% block title %}My Profile · CampusFind{% endblock %}
+{% block content %}
+<style>
+.profile-page{max-width:950px;margin:35px auto 65px;padding:0 22px}
+.profile-heading{margin-bottom:22px}
+.profile-heading h1{font:800 32px Manrope;margin:12px 0 7px}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.profile-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 10px 30px #263b7908}
+.profile-card h2{font:700 19px Manrope;margin:0 0 18px}
+.profile-detail{padding:13px 0;border-bottom:1px solid var(--line)}
+.profile-detail:last-child{border-bottom:0}
+.profile-detail small{display:block;color:var(--muted);margin-bottom:5px}
+.profile-detail strong{overflow-wrap:anywhere}
+.profile-card .field{margin:14px 0}
+.profile-card button{width:100%;margin-top:8px}
+.profile-help{color:var(--muted);font-size:13px;line-height:1.6}
+@media(max-width:700px){.profile-grid{grid-template-columns:1fr}.profile-card{padding:20px}}
+</style>
+
+<div class="profile-page">
+    <div class="profile-heading">
+        <div class="eyebrow">YOUR ACCOUNT</div>
+        <h1>My Profile</h1>
+        <p class="muted">View your account details and manage your password.</p>
+    </div>
+
+    <div class="profile-grid">
+        <section class="profile-card">
+            <h2>Profile Information</h2>
+
+            <div class="profile-detail">
+                <small>Full Name</small>
+                <strong>{{ user.name }}</strong>
+            </div>
+
+            <div class="profile-detail">
+                <small>Email Address</small>
+                <strong>{{ user.email }}</strong>
+            </div>
+
+            <div class="profile-detail">
+                <small>Account Created</small>
+                <strong>{{ user.created_at.strftime('%d %b %Y') if user.created_at and user.created_at.strftime is defined else user.created_at }}</strong>
+            </div>
+
+            <form method="post" action="{{ url_for('edit_profile') }}">
+                <div class="field">
+                    <label for="profile-name">Update Name</label>
+                    <input id="profile-name" name="name" maxlength="100" required value="{{ user.name }}">
+                </div>
+                <button class="btn btn-primary" type="submit">Save Profile</button>
+            </form>
+        </section>
+
+        <section class="profile-card">
+            <h2>Change Password</h2>
+            <p class="profile-help">
+                For security, enter your current password before choosing a new one.
+                No email or OTP is required.
+            </p>
+
+            <form method="post" action="{{ url_for('change_password') }}">
+                <div class="field">
+                    <label for="current-password">Current Password</label>
+                    <input id="current-password" type="password" name="current_password" autocomplete="current-password" required>
+                </div>
+
+                <div class="field">
+                    <label for="new-password">New Password</label>
+                    <input id="new-password" type="password" name="new_password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters">
+                </div>
+
+                <div class="field">
+                    <label for="confirm-password">Confirm New Password</label>
+                    <input id="confirm-password" type="password" name="confirm_password" minlength="8" autocomplete="new-password" required>
+                </div>
+
+                <button class="btn btn-primary" type="submit">Update Password</button>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}
